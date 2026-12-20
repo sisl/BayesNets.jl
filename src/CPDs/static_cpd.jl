@@ -1,10 +1,11 @@
 """
-A CPD for which the distribution never changes.
-    target: name of the CPD's variable
-    parents: list of parent variables.
-    d: a Distributions.jl distribution
+    StaticCPD(target, d)
+    StaticCPD(target, parents, d)
 
-While a StaticCPD can have parents, their assignments will not affect the distribution.
+Use the Distributions.jl distribution `d` for the node named `target`.
+Omit `parents` for a root node. If parents are given, they are recorded in
+the network, and calling the CPD returns `d` for every assignment of their values.
+Sampling the target draws a value from `d` each time.
 """
 mutable struct StaticCPD{D} <: CPD{D}
     target::NodeName

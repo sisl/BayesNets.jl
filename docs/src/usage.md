@@ -40,12 +40,21 @@ When implementing `cpd(assignment)`, read only the values of the nodes listed in
 
 | `CPDForm`                      | Description |
 | ------------------------------ | ----------- |
-| `StaticCPD`                    | Any `Distributions.distribution`; independent of any parents |
+| `StaticCPD`                    | Returns the same distribution for every assignment of its parents |
 | `FunctionalCPD`                | Allows for a CPD defined with a custom eval function |
 | `ParentFunctionalCPD`          | Passes the assignment and the list of parent names to the custom function |
 | `CategoricalCPD`               | Categorical distribution, assumes integer parents in $1:N$ |
 | `LinearGaussianCPD`            | Linear Gaussian, assumes target and parents are numeric |
 | `ConditionalLinearGaussianCPD` | A linear Gaussian for each discrete parent instantiation|
+
+A `StaticCPD` gives a node a fixed distribution. It can have no parents, like `:a` above, or it can list a parent, like `:weather` below.
+
+```@example bayesnet
+coin = StaticCPD(:heads, [:weather], Bernoulli(0.5))
+(pdf(coin(:weather => :sunny), true), pdf(coin(:weather => :rainy), true))
+```
+
+Weather is a parent here, but the chance of heads is 50% in any weather.
 
 Each CPD can be learned from data using `fit`.
 Here we learn the same network as above.
