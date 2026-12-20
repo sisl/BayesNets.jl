@@ -29,20 +29,32 @@ p = BayesNets.plot(bn)
 p
 ```
 
-
+An `Assignment` is a `Dict{Symbol, Any}` that maps node names to their values.
+In this network, `Assignment(:a => 0.5)` is a partial assignment. Adding `:b => 2.0` makes it complete because it then gives a value for every node.
 
 ## Conditional Probability Distributions
 
 Conditional Probability Distributions, $P(x_i \mid \text{parents}(x_i))$, are defined in BayesNets.CPDs. Each CPD knows its own name, the names of its parents, and is associated with a distribution from Distributions.jl.
 
+When implementing `cpd(assignment)`, read only the values of the nodes listed in `parents(cpd)`. The caller may pass a complete assignment. Any two assignments that agree on the parents must produce the same conditional distribution. A root node has no parents, so its distribution is independent of the assignment.
+
 | `CPDForm`                      | Description |
 | ------------------------------ | ----------- |
-| `StaticCPD`                    | Any `Distributions.distribution`; independent of any parents |
+| `StaticCPD`                    | Returns the same distribution for every assignment of its parents |
 | `FunctionalCPD`                | Allows for a CPD defined with a custom eval function |
-| `ParentFunctionalCPD`          | Modification to `FunctionalCPD` allowing the parent values to be passed in |
+| `ParentFunctionalCPD`          | Passes the assignment and the list of parent names to the custom function |
 | `CategoricalCPD`               | Categorical distribution, assumes integer parents in $1:N$ |
 | `LinearGaussianCPD`            | Linear Gaussian, assumes target and parents are numeric |
 | `ConditionalLinearGaussianCPD` | A linear Gaussian for each discrete parent instantiation|
+
+A `StaticCPD` gives a node a fixed distribution. It can have no parents, like `:a` above, or it can list a parent, like `:weather` below.
+
+```@example bayesnet
+coin = StaticCPD(:heads, [:weather], Bernoulli(0.5))
+(pdf(coin(:weather => :sunny), true), pdf(coin(:weather => :rainy), true))
+```
+
+Weather is a parent here, but the chance of heads is 50% in any weather.
 
 Each CPD can be learned from data using `fit`.
 Here we learn the same network as above.
@@ -67,14 +79,14 @@ Each `CPD` implements four functions:
 * `name(cpd)` - obtain the name of the variable target variable
 * `parents(cpd)` - obtain the list of parents
 * `nparams(cpd)` - obtain the number of free parameters in the CPD
-* `cpd(assignment)` - allows calling `cpd()` to obtain the conditional distribution
+* `cpd(assignment)` - returns the conditional distribution given the parent values
 * `Distributions.fit(Type{CPD}, data, target, parents)`
 
 ```@example bayesnet
-cpdB(:a=>0.5)
+cpdB(Assignment(:a => 0.5))
 ```
 
-Several functions conveniently condition and then produce their return values:
+`rand` samples from the conditional distribution. Both `pdf` and `logpdf` also need the target value so they can evaluate that distribution at the given value.
 
 ```julia
 rand(cpdB, :a=>0.5) # condition and then sample
@@ -87,7 +99,7 @@ The NamedCategorical distribution allows for String or Symbol return values. The
 ```@example bayesnet
 bn2 = BayesNet()
 push!(bn2, StaticCPD(:sighted, NamedCategorical([:bird, :plane, :superman], [0.40, 0.55, 0.05])))
-push!(bn2, FunctionalCPD{Bernoulli}(:happy, [:sighted], a->Bernoulli(a == :superman ? 0.95 : 0.2)))
+push!(bn2, FunctionalCPD{Bernoulli}(:happy, [:sighted], a -> Bernoulli(a[:sighted] == :superman ? 0.95 : 0.2)))
 p = BayesNets.plot(bn2)
 p
 ```
@@ -105,8 +117,7 @@ p
 ## Likelihood
 
 A Bayesian Network represents a joint probability distribution, $P(x_1, x_2, \ldots, x_n)$.
-Assignments are represented as dictionaries mapping variable names (Symbols) to variable values.
-We can evaluate probabilities as we would with Distributions.jl, only we use exclamation points as we modify the internal state when we condition:
+Pass a complete assignment to `pdf` to evaluate the joint probability mass or density.
 
 
 ```@example bayesnet
