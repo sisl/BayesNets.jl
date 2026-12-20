@@ -72,6 +72,8 @@ let
 ϕ2 = LinearAlgebra.normalize(ϕ, p=1)
 
 @test elementwise_isapprox(ϕ2.potential, [0.1 0.2; 0.3 0.4])
+@test LinearAlgebra.normalize(ϕ, :b).potential ≈ [1/3 2/3; 3/7 4/7]
+@test LinearAlgebra.normalize(ϕ, [:a, :b]).potential ≈ ϕ2.potential
 @test elementwise_isapprox(ϕ.potential, Float64[1 2; 3 4])
 
 @test_throws ArgumentError LinearAlgebra.normalize(ϕ, :waldo)
