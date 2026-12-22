@@ -25,13 +25,13 @@ function LinearAlgebra.normalize!(ϕ::Factor, dims::NodeNameUnion; p::Int=1)
     dims = unique(nodeconvert(NodeNames, dims))
     _check_dims_valid(dims, ϕ)
 
-    inds = indexin(dims, ϕ)
+    inds = Tuple(indexin(dims, ϕ))
 
     if !isempty(inds)
         if p == 1
-            total = sum(abs, ϕ.potential, inds)
+            total = sum(abs, ϕ.potential; dims=inds)
         elseif p == 2
-            total = sum(abs2, ϕ.potential, inds)
+            total = sum(abs2, ϕ.potential; dims=inds)
         else
             throw(ArgumentError("p = $(p) is not supported"))
         end
