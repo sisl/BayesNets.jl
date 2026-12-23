@@ -90,7 +90,8 @@ function Distributions.fit(::Type{LinearGaussianCPD},
 
     a = β[1:nparents]
     b = β[end]
-    σ = max(std(y), min_stdev)
+    residuals = y - X * β
+    σ = max(std(residuals), min_stdev)
 
     LinearGaussianCPD(target, parents, a, b, σ)
 end
