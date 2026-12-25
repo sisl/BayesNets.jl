@@ -111,14 +111,16 @@ let
 
         p = cpd(:a=>0.0)
         @test isapprox(p.μ, 1.0, atol=0.25)
-        @test isapprox(p.σ, 2.0, atol=0.50)
+        @test isapprox(p.σ, 1.0, atol=0.10)
 
         p = cpd(:a=>1.0)
         @test isapprox(p.μ, 3.0, atol=0.25)
-        @test isapprox(p.σ, 2.0, atol=0.50)
+        @test isapprox(p.σ, 1.0, atol=0.10)
 
         cpd = fit(LinearGaussianCPD, df, :b, [:a], min_stdev=10.0)
         @test cpd(:a=>1.0).σ == 10.0
+        @test_throws ArgumentError fit(LinearGaussianCPD, df[1:2, :], :b, [:a])
+        @test_throws ArgumentError fit(LinearGaussianCPD, df[1:1, :], :b, [:a])
     end
 end
 
@@ -152,11 +154,11 @@ let
 
         d = cpd(Assignment(:a=>1, :b=>0.5))
         @test isapprox(d.μ, 0.5475, atol=0.001)
-        @test isapprox(d.σ, 0.4003, atol=0.001)
+        @test isapprox(d.σ, 0.015411, atol=1e-6)
 
         d = cpd(Assignment(:a=>2, :b=>3.0))
         @test isapprox(d.μ, 3.027, atol=0.001)
-        @test isapprox(d.σ, 0.421, atol=0.001)
+        @test isapprox(d.σ, 0.014577, atol=1e-6)
     end
 end
 

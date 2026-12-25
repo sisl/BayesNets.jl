@@ -64,6 +64,8 @@ function Distributions.fit(::Type{LinearGaussianCPD},
     # 2nd row is all of the data for the 2nd parent, etc.
 
     nparents = length(parents)
+    residual_dof = nrow(data) - (nparents + 1)  # one slope per parent and an intercept
+    residual_dof > 0 || throw(ArgumentError("Estimating residual variance requires more observations than fitted coefficients"))
     X = Array{Float64}(undef, nrow(data), nparents+1)
     for (i,p) in enumerate(parents)
         arr = data[!,p]
@@ -90,7 +92,8 @@ function Distributions.fit(::Type{LinearGaussianCPD},
 
     a = β[1:nparents]
     b = β[end]
-    σ = max(std(y), min_stdev)
+    residuals = y - X * β
+    σ = max(sqrt(sum(abs2, residuals) / residual_dof), min_stdev)
 
     LinearGaussianCPD(target, parents, a, b, σ)
 end
